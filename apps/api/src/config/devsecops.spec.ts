@@ -11,7 +11,10 @@ import { parse } from 'yaml';
  * configuracion: no ejecutan Docker, pero impiden que el fallo vuelva a entrar.
  */
 
-const leer = (ruta: string) => readFileSync(resolve(__dirname, '../../../..', ruta), 'utf8');
+// Se normaliza CRLF -> LF: en un checkout de Windows con core.autocrlf=true los
+// Dockerfile llegan con CRLF y el `\r` final rompe las comparaciones por linea.
+const leer = (ruta: string) =>
+  readFileSync(resolve(__dirname, '../../../..', ruta), 'utf8').replace(/\r\n/g, '\n');
 
 /** Instrucciones de una etapa del Dockerfile, sin comentarios. */
 function etapa(ruta: string, nombre: string): string[] {
